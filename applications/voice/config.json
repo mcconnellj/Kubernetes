@@ -1,0 +1,7 @@
+{
+  "app": "voice",
+  "enabled": false,
+  "namespace": "voice",
+  "source": {"type": "helm", "path": "applications/voice"},
+  "versions": {"development": "0.1.0", "staging": "0.1.0", "production": "0.1.0"}
+}

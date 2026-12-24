@@ -1,0 +1,21 @@
+# Direct runtime dependencies for the in-cluster voice image (Python 3.12).
+# Versions mirror the host venv at ~/.local/share/global-cloudwork-voice/venv.
+#
+# The [local] extra pulls PyAudio/portaudio so that voice_web.py -> voice_agent
+# imports cleanly; [silero] provides the VAD and [local-smart-turn] the turn
+# analyzer used by the Pipecat pipeline.
+pipecat-ai[local,silero,local-smart-turn]==1.18.0
+pipecat-resampler==0.4.0
+
+aiortc==1.17.2
+av==19.1.0
+fastapi==0.168.3
+uvicorn==0.58.0
+aiohttp==3.14.5
+websockets==17.4
+numpy==2.5.5
+onnxruntime==1.32.0
+loguru==0.7.3
+
+# pipecat pulls torch (2.16.0 on the host). Left unpinned here to keep the
+# lockfile small; pin it in a lock step if reproducible CPU-only wheels matter.

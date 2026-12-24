@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voice-web
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "voice.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  replicas: {{ .Values.web.replicas }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "voice.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        {{- include "voice.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+      containers:
+        - name: web
+          image: {{ include "voice.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          workingDir: /app
+          # Serves index.html and proxies /api and /ws to the audio API.
+          #
+          # LIMITATION: control_server.py's /api/agent endpoints drive the macOS
+          # LaunchAgent via voice-agent-control.sh (launchctl/osascript). Those
+          # commands do not exist in a container, so the play/pause/stop/mute
+          # controls are host-only and return errors here. See README.md.
+          command: ["python", "control_server.py"]
+          env:
+            - name: HOME
+              value: /state
+            - name: VOICE_DIR
+              value: /state/voice
+            - name: VOICE_CONTROL_HOST
+              value: 0.0.0.0
+            - name: VOICE_CONTROL_PORT
+              value: {{ .Values.web.port | quote }}
+            # TLS is terminated by the shared Gateway; the pod speaks plain HTTP.
+            - name: VOICE_CONTROL_TLS
+              value: "0"
+            - name: VOICE_AUDIO_HTTP
+              value: {{ printf "http://voice-audio:%v" .Values.audio.port | quote }}
+            - name: VOICE_AUDIO_WS
+              value: {{ printf "ws://voice-audio:%v/ws" .Values.audio.port | quote }}
+            {{- include "voice.runtimeEnv" . | nindent 12 }}
+          ports:
+            - name: web
+              containerPort: {{ .Values.web.port }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: web
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: web
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.web.resources | nindent 12 }}
+          volumeMounts:
+            - name: state
+              mountPath: /state
+            - name: tmp
+              mountPath: /tmp
+            - name: web
+              mountPath: /app/index.html
+              subPath: index.html
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: voice-state
+        - name: tmp
+          emptyDir: {}
+        - name: web
+          configMap:
+            name: voice-config

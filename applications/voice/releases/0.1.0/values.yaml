@@ -1,0 +1,78 @@
+# Authoring values for the voice application.
+#
+# Only the network-facing half of the voice agent is deployed here. The
+# microphone loop, the macOS LaunchAgent lifecycle and the OpenCode backend
+# stay on the host (see README.md). `enabled` lives in config.json; this file
+# only describes the in-cluster resources.
+
+namespace: voice
+
+# One image carries both servers (see container/Dockerfile).
+image:
+  repository: ghcr.io/global-cloudwork/voice-platform
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# voice_web.py — WebRTC + WebSocket PCM audio API.
+audio:
+  replicas: 1
+  port: 8765
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+# control_server.py — serves index.html and proxies /api and /ws to the audio API.
+web:
+  replicas: 1
+  port: 8787
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Non-secret runtime settings, equivalent to the host voice.env.
+config:
+  sttModel: lfm3-omni
+  ttsModel: phonon
+  ttsVoice: default
+  sttLanguage: en
+  inSampleRate: 16000
+  outSampleRate: 24000
+  channels: 1
+  vadStopSecs: 0.8
+  warmGraceSecs: 90
+  opencodeModel: openrouter/deepseek/deepseek-v4.1-flash
+  opencodeTimeout: 120
+  opencodeTitle: Voice Agent
+  # Directory the OpenCode backend may read/write. On the host this is the
+  # user's workspace; the in-cluster audio API only needs the URL, not the
+  # filesystem, because OpenCode owns the tools.
+  opencodeDirectory: /workspace
+
+# Backends that live outside the cluster today. Point these at an in-cluster
+# Service (e.g. an Ollama app) or at the host via a Gateway/ExternalName.
+backends:
+  # Ollama serving lfm3-omni (STT) and phonon (TTS).
+  sttUrl: http://ollama.voice.svc.cluster.local:11434/v1
+  ttsUrl: http://ollama.voice.svc.cluster.local:11434/v1
+  # OpenCode background service (owns sessions, tools and MCP servers).
+  opencodeUrl: http://opencode.voice.svc.cluster.local:49374
+
+# Warm-session state: opencode-session.json and the mic markers.
+state:
+  size: 1Gi
+  storageClassName: ""
+
+# Expose the UI through the shared Gateway (kubernetes/gateway/gateway.yaml).
+gateway:
+  enabled: true
+  gatewayName: gateway
+  gatewayNamespace: gateway
+  hostname: voice.promotesudbury.ca

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: voice-state
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "voice.labels" . | nindent 4 }}
+    app.kubernetes.io/component: state
+spec:
+  accessModes:
+    # One audio API replica owns the warm sessions and the saved OpenCode
+    # session id; ReadWriteOnce is the honest access mode.
+    - ReadWriteOnce
+  {{- with .Values.state.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.state.size }}

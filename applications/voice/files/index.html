@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mac 1 Voice</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --card: #121a33;
+      --text: #eef2ff;
+      --muted: #9aa6c8;
+      --on: #22c55e;
+      --on-soft: rgba(34,197,94,.18);
+      --off: #ef4444;
+      --off-soft: rgba(239,68,68,.16);
+      --busy: #f59e0b;
+      --border: rgba(255,255,255,.10);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(16px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+      background: radial-gradient(1200px 600px at 50% -10%, #1b2854 0%, var(--bg) 60%);
+    }
+    main {
+      width: 100%;
+      max-width: 440px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .top { display: flex; flex-direction: column; gap: 14px; }
+    header { text-align: center; padding-top: 4px; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; font-weight: 700; }
+    .sub { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      box-shadow: 0 20px 55px rgba(0,0,0,.28);
+    }
+    .state-pill {
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 650;
+      border: 1px solid var(--border);
+      background: var(--off-soft);
+      color: #fecaca;
+      transition: background .2s, color .2s;
+    }
+    .state-pill.on { background: var(--on-soft); color: #bbf7d0; }
+    .state-pill.busy { background: rgba(245,158,11,.16); color: #fde68a; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--off); box-shadow: 0 0 0 4px rgba(239,68,68,.12); }
+    .state-pill.on .dot { background: var(--on); box-shadow: 0 0 0 4px rgba(34,197,94,.14); }
+    .state-pill.busy .dot { background: var(--busy); box-shadow: 0 0 0 4px rgba(245,158,11,.14); }
+    .meta {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .meta > div {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.025);
+      min-width: 0;
+    }
+    .meta .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .meta .v { margin-top: 4px; font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #message { min-height: 18px; text-align: center; font-size: 13px; color: var(--muted); }
+    #message.error { color: #fca5a5; }
+    .devices {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+      overflow: hidden;
+    }
+    .devices summary {
+      cursor: pointer;
+      padding: 11px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      touch-action: manipulation;
+    }
+    .devices summary::-webkit-details-marker { display: none; }
+    .devices summary::after { content: '▾'; font-size: 13px; }
+    .devices[open] summary::after { content: '▴'; }
+    .device-rows { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .device-row { display: flex; flex-direction: column; gap: 6px; }
+    .device-row label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .device-row select {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f1830;
+      color: var(--text);
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+      min-width: 0;
+    }
+    .device-note { color: var(--muted); font-size: 11px; line-height: 1.4; }
+    footer { text-align: center; color: #66739a; font-size: 12px; }
+    .interaction { width: 100%; }
+    #toggle {
+      appearance: none;
+      border: none;
+      outline: none;
+      width: 100%;
+      min-height: 92px;
+      border-radius: 26px;
+      cursor: pointer;
+      user-select: none;
+      color: #fff;
+      font: inherit;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: linear-gradient(180deg, #435690, #1d2a55);
+      box-shadow: 0 16px 40px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18);
+      transition: transform .12s ease, background .25s ease, box-shadow .25s ease;
+      touch-action: manipulation;
+      padding: 16px 22px;
+      text-align: left;
+    }
+    #toggle:active { transform: scale(.985); }
+    #toggle.listening {
+      background: linear-gradient(180deg, #35cf70, #15803d);
+      box-shadow: 0 16px 48px rgba(34,197,94,.32), inset 0 1px 0 rgba(255,255,255,.28);
+    }
+    #toggle:disabled { opacity: .72; cursor: progress; }
+    .btn-icon { font-size: 36px; line-height: 1; }
+    .btn-text { display: flex; flex-direction: column; gap: 2px; }
+    .btn-label { font-size: clamp(22px, 7vw, 28px); line-height: 1.05; }
+    #toggle.listening .btn-label { font-size: clamp(24px, 8vw, 34px); }
+    .btn-hint { font-size: 13px; font-weight: 600; opacity: .82; }
+    audio { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="top">
+      <header>
+        <h1>Mac 1 Voice</h1>
+        <p class="sub">Remote listening control</p>
+      </header>
+      <section class="card">
+        <div id="pill" class="state-pill" role="status" aria-live="polite">
+          <span class="dot"></span><span id="stateText">Checking…</span>
+        </div>
+        <div class="meta">
+          <div><div class="k">Agent</div><div class="v" id="agentMeta">—</div></div>
+          <div><div class="k">Audio link</div><div class="v" id="transportMeta">Off</div></div>
+        </div>
+        <details class="devices" id="devicePanel">
+          <summary>Audio device</summary>
+          <div class="device-rows">
+            <div class="device-row">
+              <label for="audioSelect">Microphone &amp; speaker route</label>
+              <select id="audioSelect">
+                <option value="">Auto — Bluetooth, otherwise loudspeaker</option>
+              </select>
+            </div>
+            <div class="device-note" id="deviceNote">Auto uses a connected Bluetooth headset when present, otherwise the phone’s loudspeaker. Pick a device to override it; changes apply live.</div>
+          </div>
+        </details>
+        <div id="message" aria-live="polite"></div>
+      </section>
+      <footer>Voice only · Mac 1</footer>
+    </section>
+    <section class="interaction" aria-label="Voice controls">
+      <button id="toggle" type="button" aria-pressed="false">
+        <span class="btn-icon" id="btnIcon">🎙️</span>
+        <span class="btn-text">
+          <span class="btn-label" id="btnLabel">Not listening</span>
+          <span class="btn-hint" id="btnHint">Tap to start</span>
+        </span>
+      </button>
+      <button id="refresh" type="button">
+        <span class="btn-icon">♻️</span>
+        <span class="btn-text">
+          <span class="btn-label">Refresh session</span>
+          <span class="btn-hint">Summarize and start fresh</span>
+        </span>
+      </button>
+    </section>
+  </main>
+  <audio id="remoteAudio" autoplay playsinline></audio>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const toggleBtn = $('toggle');
+      const pill = $('pill');
+      const stateText = $('stateText');
+      const btnLabel = $('btnLabel');
+      const btnHint = $('btnHint');
+      const btnIcon = $('btnIcon');
+      const agentMeta = $('agentMeta');
+      const transportMeta = $('transportMeta');
+      const message = $('message');
+      const remoteAudio = $('remoteAudio');
+      const audioSelect = $('audioSelect');
+
+      let listening = false;
+      let serverState = 'stopped';
+      let busy = false;
+      let audioMode = null;
+      let audioConnecting = false;
+      let mediaStream = null;
+      let audioSender = null;
+      let pc = null;
+      let pollTimer = null;
+      let switchChain = Promise.resolve();
+      let deviceRefreshTimer = null;
+      let lastInputSignature = '';
+      let audioInputs = [];
+      let wantAudio = false;
+      let reconnectTimer = null;
+      let reconnectAttempts = 0;
+      // WebView-side audio keep-alive. Android freezes a page whose audio
+      // session is idle even under a foreground service; a continuous
+      // near-silent WebAudio node keeps the page's audio session (and so the
+      // microphone + WebRTC media path) alive with the screen off.
+      let keepAliveCtx = null;
+      let keepAliveSource = null;
+
+      // Stable per-install id so the server can resume the same warm audio
+      // session after the socket drops (screen off, network blip, reload).
+      const CLIENT_ID_KEY = 'voiceClientId';
+      function getClientId() {
+        try {
+          let id = localStorage.getItem(CLIENT_ID_KEY);
+          if (!id) {
+            id = (window.crypto && crypto.randomUUID)
+              ? crypto.randomUUID()
+              : ('c-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+            localStorage.setItem(CLIENT_ID_KEY, id);
+          }
+          return id;
+        } catch (_) {
+          return 'c-' + Date.now();
+        }
+      }
+      const clientId = getClientId();
+
+      // Start (and keep resumed) a near-silent looping WebAudio source. Must be
+      // called from a user gesture the first time so the AudioContext is
+      // allowed to run; afterwards it is idempotent. Amplitude is ~1e-4, so it
+      // is inaudible but non-zero (browsers/OEMs may suspend truly silent audio).
+      function startPageKeepAlive() {
+        try {
+          if (!keepAliveCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const frames = Math.max(1, Math.floor(ctx.sampleRate));
+            const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < frames; i++) {
+              data[i] = Math.sin((2 * Math.PI * 40 * i) / ctx.sampleRate) * 0.0001;
+            }
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            source.loop = true;
+            const gain = ctx.createGain();
+            gain.gain.value = 1;
+            source.connect(gain);
+            gain.connect(ctx.destination);
+            source.start(0);
+            keepAliveCtx = ctx;
+            keepAliveSource = source;
+          }
+          if (keepAliveCtx && keepAliveCtx.state === 'suspended') {
+            keepAliveCtx.resume().catch(() => {});
+          }
+        } catch (_) {
+          // Audio keep-alive is best-effort; the native service is the primary
+          // mechanism and the page still works without this.
+        }
+      }
+
+      const setMessage = (text, isError = false) => {
+        message.textContent = text || '';
+        message.classList.toggle('error', !!isError);
+      };
+
+      const updateUi = () => {
+        const on = listening;
+        toggleBtn.classList.toggle('listening', on);
+        toggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        pill.classList.toggle('on', on);
+        pill.classList.toggle('busy', busy || serverState === 'starting');
+        if (busy) {
+          stateText.textContent = 'Working…';
+        } else if (on) {
+          stateText.textContent = 'Listening';
+        } else {
+          stateText.textContent = serverState === 'starting' ? 'Starting…' : 'Not listening';
+        }
+        btnIcon.textContent = on ? '🔊' : '🎙️';
+        btnLabel.textContent = busy ? 'Please wait' : (on ? (audioMode ? 'Listening' : 'Connect audio') : 'Not listening');
+        btnHint.textContent = busy ? '' : (on ? (audioMode ? 'Tap to stop' : 'Tap to connect phone audio') : 'Tap to start');
+        btnLabel.style.display = 'block';
+        toggleBtn.disabled = busy;
+        const agentLabels = { listening: 'Listening', paused: 'Paused', stopped: 'Stopped', starting: 'Starting' };
+        agentMeta.textContent = agentLabels[serverState] || serverState || '—';
+        transportMeta.textContent = on ? (audioMode ? audioMode : (audioConnecting ? 'Connecting…' : 'Tap to connect')) : 'Off';
+      };
+
+      const applyServerStatus = (st) => {
+        const wasListening = listening;
+        serverState = st.state || 'stopped';
+        listening = !!st.listening && serverState === 'listening';
+        if (wasListening && !listening) stopAudio();
+        updateUi();
+      };
+
+      async function fetchStatus() {
+        try {
+          const res = await fetch('/api/status', { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const st = await res.json();
+          if (!busy) applyServerStatus(st);
+          return st;
+        } catch (err) {
+          agentMeta.textContent = 'Unreachable';
+          setMessage('Cannot reach Mac 1: ' + err.message, true);
+          return null;
+        }
+      }
+
+      // Android Chrome routes WebRTC audio by whichever audioinput device is
+      // selected: "Bluetooth headset" uses the headset, "Speakerphone" uses the
+      // loudspeaker, and the phone default can fall back to the earpiece.
+      function audioInputDevices(devices) {
+        const inputs = [];
+        const seen = new Set();
+        for (const device of devices) {
+          if (device.kind === 'audioinput' && device.deviceId && !seen.has(device.deviceId)) {
+            seen.add(device.deviceId);
+            inputs.push(device);
+          }
+        }
+        return inputs;
+      }
+
+      function isEarpieceLabel(label) {
+        return /(earpiece|ear[\s-]?piece|handset|receiver)/i.test(label || '');
+      }
+
+      function isSpeakerLabel(label) {
+        return /(speakerphone|speaker|loudspeaker)/i.test(label || '');
+      }
+
+      function isBluetoothLabel(label) {
+        if (isEarpieceLabel(label) || isSpeakerLabel(label)) return false;
+        return /(bluetooth|headset|headphone|earbud|airpod|buds|hands.?free|wireless)/i.test(label || '');
+      }
+
+      function isInternalLabel(label) {
+        return (
+          isEarpieceLabel(label) ||
+          isSpeakerLabel(label) ||
+          /(built[- ]?in|phone|system|default|microphone|\bmic\b)/i.test(label || '')
+        );
+      }
+
+      function pickAutoDevice(devices) {
+        const physical = devices.filter((d) => d.deviceId !== 'default' && d.deviceId !== 'communications');
+        const pool = physical.length ? physical : devices;
+        return (
+          pool.find((d) => isBluetoothLabel(d.label)) ||
+          pool.find((d) => d.label && !isInternalLabel(d.label)) ||
+          pool.find((d) => isSpeakerLabel(d.label)) ||
+          null
+        );
+      }
+
+      function fillAudioSelect(devices) {
+        const current = audioSelect.value;
+        audioSelect.innerHTML = '';
+        const auto = document.createElement('option');
+        auto.value = '';
+        auto.textContent = 'Auto — Bluetooth, otherwise loudspeaker';
+        audioSelect.appendChild(auto);
+        const physical = devices.filter((d) => d.deviceId !== 'default' && d.deviceId !== 'communications');
+        const options = physical.length ? physical : devices;
+        options.forEach((device, index) => {
+          const option = document.createElement('option');
+          option.value = device.deviceId;
+          option.textContent = device.label || `Audio device ${index + 1}`;
+          audioSelect.appendChild(option);
+        });
+        const stillThere = !!current && devices.some((d) => d.deviceId === current);
+        audioSelect.value = stillThere ? current : '';
+        return { reset: !!current && !stillThere };
+      }
+
+      async function refreshDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
+        let devices;
+        try {
+          devices = await navigator.mediaDevices.enumerateDevices();
+        } catch (_) {
+          return null;
+        }
+        const inputs = audioInputDevices(devices);
+        audioInputs = inputs;
+        const result = fillAudioSelect(inputs);
+        const signature = inputs
+          .map((d) => `${d.deviceId}:${d.label}`)
+          .sort()
+          .join('|');
+        const changed = signature !== lastInputSignature;
+        lastInputSignature = signature;
+        return { inputs, changed, reset: result.reset };
+      }
+
+      function trackDeviceId(track) {
+        try {
+          const settings = track && track.getSettings ? track.getSettings() : null;
+          return settings && settings.deviceId ? settings.deviceId : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      async function openMic(deviceId) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Microphone API requires HTTPS');
+        }
+        const audio = {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: { ideal: 1 }
+        };
+        if (deviceId) audio.deviceId = { exact: deviceId };
+        return navigator.mediaDevices.getUserMedia({ audio, video: false });
+      }
+
+      function stopStream(stream) {
+        if (!stream) return;
+        for (const track of stream.getTracks()) {
+          track.onended = null;
+          try { track.stop(); } catch (_) {}
+        }
+      }
+
+      async function acquireAudio() {
+        const explicitId = audioSelect.value;
+        let deviceId = explicitId;
+        if (!deviceId) {
+          const preferred = pickAutoDevice(audioInputs);
+          if (preferred) deviceId = preferred.deviceId;
+        }
+        if (deviceId) {
+          try {
+            return await openMic(deviceId);
+          } catch (err) {
+            if (explicitId) {
+              audioSelect.value = '';
+              setMessage('Selected audio device unavailable; using phone default.', true);
+            }
+          }
+        }
+        return openMic('');
+      }
+
+      function closePeerConnection() {
+        if (pc) {
+          const conn = pc;
+          pc = null;
+          audioSender = null;
+          try {
+            conn.onconnectionstatechange = null;
+            conn.oniceconnectionstatechange = null;
+            conn.ontrack = null;
+            conn.close();
+          } catch (_) {}
+        }
+        if (remoteAudio) {
+          try { remoteAudio.pause(); } catch (_) {}
+          try { remoteAudio.srcObject = null; } catch (_) {}
+        }
+      }
+
+      function teardownAudio() {
+        closePeerConnection();
+        stopStream(mediaStream);
+        mediaStream = null;
+        audioMode = null;
+        audioConnecting = false;
+        updateUi();
+      }
+
+      function cancelReconnect() {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+      }
+
+      function stopAudio() {
+        wantAudio = false;
+        reconnectAttempts = 0;
+        cancelReconnect();
+        teardownAudio();
+      }
+
+      // Rebuild the audio link after a drop. `delay === 0` reconnects at once
+      // (e.g. when the page becomes visible again); `delay === null` uses
+      // exponential backoff.
+      function scheduleReconnect(delay) {
+        if (!wantAudio || !listening) return;
+        if (reconnectTimer) return;
+        const wait = (delay === null || delay === undefined)
+          ? Math.min(15000, 1000 * Math.pow(2, Math.max(0, reconnectAttempts)))
+          : delay;
+        reconnectTimer = setTimeout(async () => {
+          reconnectTimer = null;
+          if (!wantAudio || !listening) return;
+          if (audioMode === 'WebRTC' || audioConnecting) return;
+          reconnectAttempts += 1;
+          if (reconnectAttempts > 8) {
+            setMessage('Audio link lost. Tap the button to reconnect.', true);
+            return;
+          }
+          setMessage('Reconnecting audio…');
+          await connectAudio();
+        }, wait);
+      }
+
+      async function switchAudioDevice() {
+        if (!pc || audioMode !== 'WebRTC' || !listening || !audioSender) return;
+        const oldStream = mediaStream;
+        const oldTrack = oldStream ? oldStream.getAudioTracks()[0] : null;
+        const oldId = trackDeviceId(oldTrack);
+        let stream;
+        try {
+          stream = await acquireAudio();
+        } catch (err) {
+          setMessage('Audio device unavailable: ' + err.message, true);
+          return;
+        }
+        if (!pc || audioMode !== 'WebRTC' || !listening || !audioSender) {
+          stopStream(stream);
+          return;
+        }
+        const newTrack = stream.getAudioTracks()[0];
+        if (!newTrack) {
+          stopStream(stream);
+          return;
+        }
+        const newId = trackDeviceId(newTrack);
+        if (oldTrack && oldId && newId && oldId === newId) {
+          stopStream(stream);
+          return;
+        }
+        try {
+          await audioSender.replaceTrack(newTrack);
+        } catch (err) {
+          stopStream(stream);
+          setMessage('Audio device switch failed: ' + err.message, true);
+          return;
+        }
+        mediaStream = stream;
+        stopStream(oldStream);
+        newTrack.onended = () => scheduleDeviceRefresh(true);
+        await refreshDevices();
+      }
+
+      function queueDeviceSwitch() {
+        switchChain = switchChain
+          .then(() => switchAudioDevice())
+          .catch((err) => setMessage('Audio device switch failed: ' + err.message, true));
+        return switchChain;
+      }
+
+      function scheduleDeviceRefresh(immediate = false) {
+        if (deviceRefreshTimer) clearTimeout(deviceRefreshTimer);
+        deviceRefreshTimer = setTimeout(async () => {
+          deviceRefreshTimer = null;
+          const info = await refreshDevices();
+          if (!info) return;
+          if (listening && audioMode === 'WebRTC') {
+            if (info.reset || (audioSelect.value === '' && info.changed)) {
+              queueDeviceSwitch();
+            }
+          }
+        }, immediate ? 0 : 350);
+      }
+
+      function waitForIceGathering(conn, timeoutMs = 2000) {
+        if (conn.iceGatheringState === 'complete') return Promise.resolve();
+        return new Promise((resolve) => {
+          const timer = setTimeout(finish, timeoutMs);
+          function finish() {
+            clearTimeout(timer);
+            conn.removeEventListener('icegatheringstatechange', onChange);
+            resolve();
+          }
+          function onChange() {
+            if (conn.iceGatheringState === 'complete') finish();
+          }
+          conn.addEventListener('icegatheringstatechange', onChange);
+        });
+      }
+
+      function waitForConnected(conn, timeoutMs = 15000) {
+        return new Promise((resolve, reject) => {
+          let timer = null;
+          const cleanup = () => {
+            if (timer) clearTimeout(timer);
+            conn.removeEventListener('connectionstatechange', check);
+            conn.removeEventListener('iceconnectionstatechange', check);
+          };
+          const check = () => {
+            const ice = conn.iceConnectionState;
+            const state = conn.connectionState;
+            if (state === 'connected' || ice === 'connected' || ice === 'completed') {
+              cleanup();
+              resolve();
+            } else if (state === 'failed' || state === 'closed' || ice === 'failed' || ice === 'closed') {
+              cleanup();
+              reject(new Error('WebRTC transport ' + (state === 'failed' ? 'failed' : (ice || state))));
+            }
+          };
+          timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('WebRTC connection timed out'));
+          }, timeoutMs);
+          conn.addEventListener('connectionstatechange', check);
+          conn.addEventListener('iceconnectionstatechange', check);
+          check();
+        });
+      }
+
+      async function startWebRTC() {
+        if (typeof RTCPeerConnection === 'undefined') {
+          throw new Error('WebRTC is not available in this browser');
+        }
+        const conn = new RTCPeerConnection({ iceServers: [] });
+        pc = conn;
+        const track = mediaStream && mediaStream.getAudioTracks()[0];
+        if (!track) throw new Error('No microphone track');
+        audioSender = conn.addTrack(track, mediaStream);
+
+        conn.ontrack = (event) => {
+          if (pc !== conn) return;
+          const stream = (event.streams && event.streams[0]) || new MediaStream([event.track]);
+          remoteAudio.srcObject = stream;
+          remoteAudio.muted = false;
+          remoteAudio.volume = 1;
+          const playPromise = remoteAudio.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.catch((err) => {
+              setMessage('Audio playback blocked: ' + err.message + '. Tap the page to allow sound.', true);
+            });
+          }
+        };
+        let dropTimer = null;
+        conn.onconnectionstatechange = () => {
+          if (pc !== conn) return;
+          const state = conn.connectionState;
+          if (state === 'connected') {
+            if (dropTimer) { clearTimeout(dropTimer); dropTimer = null; }
+            return;
+          }
+          if (state === 'disconnected') {
+            // Often transient; wait a moment before rebuilding.
+            if (!dropTimer) {
+              dropTimer = setTimeout(() => {
+                dropTimer = null;
+                if (pc !== conn || conn.connectionState === 'connected') return;
+                audioMode = null;
+                updateUi();
+                scheduleReconnect(null);
+              }, 3000);
+            }
+            return;
+          }
+          if (state === 'failed' || state === 'closed') {
+            if (audioMode === 'WebRTC' || audioConnecting) {
+              audioMode = null;
+              updateUi();
+              scheduleReconnect(null);
+            }
+          }
+        };
+
+        const offer = await conn.createOffer();
+        await conn.setLocalDescription(offer);
+        await waitForIceGathering(conn, 2000);
+        if (pc !== conn) throw new Error('Connection cancelled');
+        const local = conn.localDescription;
+        if (!local) throw new Error('No local WebRTC description');
+        const res = await fetch('/api/offer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sdp: local.sdp, type: local.type, client_id: clientId })
+        });
+        if (!res.ok) {
+          let detail = '';
+          try { const j = await res.json(); detail = j.detail || j.error || ''; } catch (_) {}
+          throw new Error('WebRTC offer failed: HTTP ' + res.status + (detail ? ' (' + detail + ')' : ''));
+        }
+        const answer = await res.json();
+        await conn.setRemoteDescription({ type: 'answer', sdp: answer.sdp });
+        await waitForConnected(conn, 15000);
+        if (pc !== conn) throw new Error('Connection cancelled');
+        audioConnecting = false;
+        audioMode = 'WebRTC';
+        reconnectAttempts = 0;
+        setMessage(answer.resumed ? 'Resumed audio session' : 'Audio over WebRTC');
+        updateUi();
+        refreshDevices().catch(() => {});
+      }
+
+      async function applyPreferredBeforeConnect() {
+        if (audioSelect.value) return;
+        const preferred = pickAutoDevice(audioInputs);
+        if (!preferred || !preferred.deviceId) return;
+        const track = mediaStream && mediaStream.getAudioTracks()[0];
+        if (!track || trackDeviceId(track) === preferred.deviceId) return;
+        let stream;
+        try {
+          stream = await openMic(preferred.deviceId);
+        } catch (_) {
+          return;
+        }
+        const newTrack = stream.getAudioTracks()[0];
+        if (!newTrack) {
+          stopStream(stream);
+          return;
+        }
+        const oldStream = mediaStream;
+        mediaStream = stream;
+        stopStream(oldStream);
+      }
+
+      async function connectAudio() {
+        audioConnecting = true;
+        updateUi();
+        setMessage('Requesting microphone…');
+        await refreshDevices();
+        try {
+          mediaStream = await acquireAudio();
+        } catch (err) {
+          setMessage('Microphone unavailable: ' + err.message, true);
+          stopAudio();
+          return;
+        }
+        await refreshDevices();
+        await applyPreferredBeforeConnect();
+        const track = mediaStream.getAudioTracks()[0];
+        if (track) track.onended = () => scheduleDeviceRefresh(true);
+        try {
+          setMessage('Connecting WebRTC…');
+          await startWebRTC();
+          reconnectAttempts = 0;
+        } catch (err) {
+          teardownAudio();
+          setMessage('Audio connection failed: ' + err.message, true);
+          scheduleReconnect(null);
+        }
+      }
+
+      async function startAudio() {
+        wantAudio = true;
+        reconnectAttempts = 0;
+        await connectAudio();
+      }
+
+      async function handleToggle() {
+        if (busy) return;
+        busy = true;
+        updateUi();
+        setMessage('');
+        try {
+          if (listening) {
+            if (!audioMode && !audioConnecting) {
+              await startAudio();
+              return;
+            }
+            stopAudio();
+            const res = await fetch('/api/toggle', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ listening: false })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const st = await res.json();
+            applyServerStatus(st);
+            setMessage('Stopped listening');
+          } else {
+            const res = await fetch('/api/toggle', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ listening: true })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            let st = await res.json();
+            let tries = 0;
+            while (st.state === 'starting' && tries < 15) {
+              await new Promise(r => setTimeout(r, 300));
+              st = await (await fetch('/api/status', { cache: 'no-store' })).json();
+              tries++;
+            }
+            applyServerStatus(st);
+            if (!st.listening) {
+              setMessage('Agent did not start (' + (st.label || st.state) + ')', true);
+              busy = false;
+              updateUi();
+              return;
+            }
+            busy = false;
+            updateUi();
+            await startAudio();
+            busy = false;
+            updateUi();
+            return;
+          }
+        } catch (err) {
+          setMessage('Control failed: ' + err.message, true);
+        } finally {
+          busy = false;
+          updateUi();
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        startPageKeepAlive();
+        handleToggle();
+      });
+      const refreshBtn = $('refresh');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', async () => {
+          if (busy) return;
+          busy = true;
+          updateUi();
+          setMessage('Refreshing session…');
+          try {
+            const res = await fetch('/api/refresh', { method: 'POST' });
+            const data = await res.json();
+            if (data && data.ok) {
+              setMessage('New session ' + data.new + ' — ' + data.messages + ' messages summarized');
+            } else {
+              setMessage('Refresh failed: ' + ((data && data.error) || 'unknown'), true);
+            }
+          } catch (err) {
+            setMessage('Refresh failed: ' + err.message, true);
+          } finally {
+            busy = false;
+            updateUi();
+          }
+        });
+      }
+      audioSelect.addEventListener('change', () => {
+        if (listening && audioMode === 'WebRTC' && !audioConnecting) queueDeviceSwitch();
+      });
+      if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener('devicechange', () => scheduleDeviceRefresh(false));
+      }
+      document.addEventListener('click', () => {
+        startPageKeepAlive();
+        if (remoteAudio && remoteAudio.srcObject) {
+          const playPromise = remoteAudio.play();
+          if (playPromise && playPromise.catch) playPromise.catch(() => {});
+        }
+      }, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          startPageKeepAlive();
+          fetchStatus();
+          scheduleDeviceRefresh(true);
+          if (wantAudio && listening && !audioMode && !audioConnecting) scheduleReconnect(0);
+        }
+      });
+      window.addEventListener('online', () => {
+        if (wantAudio && listening && !audioMode && !audioConnecting) scheduleReconnect(0);
+      });
+
+      async function poll() {
+        await fetchStatus();
+      }
+      fetchStatus();
+      refreshDevices().catch(() => {});
+      pollTimer = setInterval(poll, 2000);
+      updateUi();
+    })();
+  </script>
+</body>
+</html>

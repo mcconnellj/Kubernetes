@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: voice-config
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "voice.labels" . | nindent 4 }}
+data:
+  # Browser UI served by control_server.py. Kept in a ConfigMap so the page can
+  # change without rebuilding the image.
+  index.html: |
+{{ .Files.Get "files/index.html" | indent 4 }}

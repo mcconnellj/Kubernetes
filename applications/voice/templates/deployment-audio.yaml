@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voice-audio
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "voice.labels" . | nindent 4 }}
+    app.kubernetes.io/component: audio
+spec:
+  replicas: {{ .Values.audio.replicas }}
+  # A warm session holds in-memory Pipecat pipelines keyed by client id, so a
+  # rolling update must not run two owners of the same session.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "voice.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: audio
+  template:
+    metadata:
+      labels:
+        {{- include "voice.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: audio
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+      containers:
+        - name: audio
+          image: {{ include "voice.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          workingDir: /app
+          # Network PCM in, network PCM out: this half needs no audio device.
+          command: ["python", "voice_web.py", "--web"]
+          env:
+            - name: HOME
+              value: /state
+            - name: VOICE_DIR
+              value: /state/voice
+            - name: VOICE_WEB_HOST
+              value: 0.0.0.0
+            - name: VOICE_WEB_PORT
+              value: {{ .Values.audio.port | quote }}
+            {{- include "voice.runtimeEnv" . | nindent 12 }}
+          ports:
+            - name: audio
+              containerPort: {{ .Values.audio.port }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: audio
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: audio
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.audio.resources | nindent 12 }}
+          volumeMounts:
+            - name: state
+              mountPath: /state
+            - name: tmp
+              mountPath: /tmp
+            - name: opencode-service
+              mountPath: /state/.config/opencode/service.json
+              subPath: service.json
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: voice-state
+        # Silero VAD / onnxruntime and Python may need scratch space; the root
+        # filesystem is read-only.
+        - name: tmp
+          emptyDir: {}
+        # OpenCode service credentials (password). Optional: without it the
+        # client talks to an unauthenticated OpenCode endpoint.
+        - name: opencode-service
+          secret:
+            secretName: voice-opencode-service
+            optional: true

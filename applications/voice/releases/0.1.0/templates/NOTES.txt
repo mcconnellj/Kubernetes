@@ -1,0 +1,10 @@
+{{- if not .Values.image.repository -}}
+{{- fail "values.image.repository must be set" -}}
+{{- end -}}
+Voice application {{ .Chart.Version }} rendered for namespace {{ .Values.namespace }}.
+
+In-cluster: control_server.py ({{ .Values.web.port }}) and voice_web.py ({{ .Values.audio.port }}).
+Host-only:  the microphone loop (voice_agent.py LocalAudioTransport) and the
+            macOS LaunchAgent lifecycle managed by voice-agent-control.sh.
+
+Set values.backends.* to reach the Ollama STT/TTS and OpenCode services.

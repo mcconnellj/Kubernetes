@@ -69,3 +69,11 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: gateway
+
+---
+# Voice assistant network audio path (UI, audio API). The microphone loop and
+# LaunchAgent lifecycle stay on the host; see applications/voice/README.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: voice
