@@ -5,6 +5,18 @@ resources:
   - namespace.yaml
 
 helmCharts:
+  # authentik chart 2026.5.3 bundles PostgreSQL but NOT Redis, so Redis is
+  # deployed alongside it and referenced through AUTHENTIK_REDIS__HOST.
+  - name: redis
+    repo: https://charts.bitnami.com/bitnami
+    namespace: authentik
+    version: 28.3.20
+    releaseName: my-authentik-redis
+    valuesInline:
+      architecture: standalone
+      auth:
+        enabled: false
+
   - name: authentik
     repo: https://charts.goauthentik.io/
     namespace: authentik
@@ -13,10 +25,10 @@ helmCharts:
     valuesInline:
       authentik:
         # Argo CD renders with 'helm template' (no cluster lookup), so the
-        # bundled PostgreSQL/Redis credentials must be set explicitly.
-        secret_key: "11IdAsnxioLcKOOvYjOHqwdkTYAynto5pQJBBjFAwvubWjLWD8"
+        # bundled PostgreSQL credentials must be set explicitly.
+        secret_key: "PpvvbINdf4E24K6NcSMYPpna2W0v4lCNB98dVapRbi3WsbSYrd"
         postgresql:
-          password: "14b7cb5aff31e0a4885fe4b74b85ce14"
+          password: "aba5b5a121216a5ad6981356aaef5869"
         redis:
           host: "my-authentik-redis-master"
         error_reporting:
@@ -25,8 +37,8 @@ helmCharts:
       postgresql:
         enabled: true
         auth:
-          password: "14b7cb5aff31e0a4885fe4b74b85ce14"
-          postgresPassword: "a0af7c4e6b5e82dd24817961ebccce65"
+          password: "aba5b5a121216a5ad6981356aaef5869"
+          postgresPassword: "137ac7a5eb7a4d0f66fc0910f8bcfb3e"
 
       redis:
         enabled: true
