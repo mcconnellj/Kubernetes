@@ -1,17 +1,54 @@
-# Credential and environment files
+# ─────────────────────────────────────────────────────────────
+# Secrets & credentials — never commit to a PUBLIC repository
+# ─────────────────────────────────────────────────────────────
+
+# Private keys / certificates / keystores
 *.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*tls.key
+*tls.crt
 **/*key.json
-*.env
+!**/*key.json.example
+
+# Tokens, kubeconfigs and cloud credential files
+kubeconfig
+**/kubeconfig
+*.kubeconfig
+.kube/
+**/.kube/
+.netrc
+.npmrc
+credentials
+**/credentials
+*credentials*.json
+service-account*.json
+*-service-account.json
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+**/.ssh/
+key.*
+kilo.jsonc
+.kilo/*
+
+# Environment files
 .env
+.env.*
+*.env
+!.env.example
 
 # Kubernetes secret manifests contain credentials. Example files use the
 # .yaml.example suffix and are not matched by these rules.
 **/*secret*.yaml
 **/*secret*.yml
-
-key.*
-kilo.jsonc
-.kilo/*
+!**/*secret*.yaml.example
+!**/*secret*.yml.example
 
 # Keep generated chart caches out of the repository.
 applications/**/charts/
