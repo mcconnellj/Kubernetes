@@ -48,6 +48,16 @@ spec:
           name: neo4j-auth
           jsonPointers:
             - /data
+        # StatefulSet fields the API server defaults (quantity/port normalization).
+        - group: apps
+          kind: StatefulSet
+          jqPathExpressions:
+            - '.spec.persistentVolumeClaimRetentionPolicy'
+            - '.spec.revisionHistoryLimit'
+            - '.spec.template.spec.containers[]?.resources'
+            - '.spec.template.spec.containers[]?.ports[]?.protocol'
+            - '.spec.template.spec.containers[]?.terminationMessagePath'
+            - '.spec.template.spec.containers[]?.terminationMessagePolicy'
       syncPolicy:
         automated:
           prune: true
