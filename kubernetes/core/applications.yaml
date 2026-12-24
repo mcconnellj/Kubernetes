@@ -41,7 +41,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://github.com/global-cloudwork/kubernetes
+        repoURL: https://github.com/mcconnellj/Kubernetes
         targetRevision: HEAD
         path: 'applications/{{.app.app}}/charts'
         helm:
@@ -93,7 +93,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://github.com/global-cloudwork/kubernetes
+        repoURL: https://github.com/mcconnellj/Kubernetes
         targetRevision: '{{.env.branch}}'
         path: 'applications/{{.app.app}}-hydrated'
       destination:
@@ -140,7 +140,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://github.com/global-cloudwork/kubernetes
+        repoURL: https://github.com/mcconnellj/Kubernetes
         targetRevision: '{{.env.branch}}'
         path: 'applications/{{.app.app}}-hydrated'
       destination:
