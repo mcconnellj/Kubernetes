@@ -27,7 +27,7 @@ authentik:
 
 # Repository credentials
 repository:
-  url: "https://github.com/global-cloudwork/kubernetes"
+  url: "https://github.com/mcconnellj/Kubernetes"
   username: ""  # Injected from $GITHUB_USERNAME
   password: ""  # Injected from $GITHUB_PAT_TOKEN
 
