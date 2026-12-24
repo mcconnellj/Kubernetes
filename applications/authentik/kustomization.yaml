@@ -12,8 +12,6 @@ helmCharts:
     releaseName: my-authentik
     valuesInline:
       authentik:
-        existingSecret:
-          secretName: "authentik-secret-key"
         error_reporting:
           enabled: false
 
