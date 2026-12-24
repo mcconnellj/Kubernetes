@@ -12,11 +12,21 @@ helmCharts:
     releaseName: my-authentik
     valuesInline:
       authentik:
+        # Argo CD renders with 'helm template' (no cluster lookup), so the
+        # bundled PostgreSQL/Redis credentials must be set explicitly.
+        secret_key: "11IdAsnxioLcKOOvYjOHqwdkTYAynto5pQJBBjFAwvubWjLWD8"
+        postgresql:
+          password: "14b7cb5aff31e0a4885fe4b74b85ce14"
+        redis:
+          host: "my-authentik-redis-master"
         error_reporting:
           enabled: false
 
       postgresql:
         enabled: true
+        auth:
+          password: "14b7cb5aff31e0a4885fe4b74b85ce14"
+          postgresPassword: "a0af7c4e6b5e82dd24817961ebccce65"
 
       redis:
         enabled: true
