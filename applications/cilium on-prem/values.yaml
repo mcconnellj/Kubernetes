@@ -1,1 +1,17 @@
-cilium: {}
+# Cilium runs kube-proxy-free on RKE2 (bash/omen/rke2-config.yaml sets
+# disable-kube-proxy: true and cni: none), so it must be told where the API
+# server is. These values mirror the RKE2 HelmChart in
+# kubernetes/bootstrap/rke2-cilium.yaml; keep the Cilium version here in step
+# with that manifest and with config.json.
+cilium:
+  kubeProxyReplacement: true
+  k8sServiceHost: 127.0.0.1
+  k8sServicePort: 6443
+  ipam:
+    mode: kubernetes
+  operator:
+    replicas: 1
+  hubble:
+    enabled: true
+    relay:
+      enabled: true

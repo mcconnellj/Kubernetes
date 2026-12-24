@@ -4,6 +4,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPOSITORY_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
+readonly COLIMA_PROFILE_DEFAULT="rke2"
+COLIMA_PROFILE="${COLIMA_PROFILE:-${COLIMA_PROFILE_DEFAULT}}"
+readonly RKE2_KUBECONFIG="/etc/rancher/rke2/rke2.yaml"
+
 readonly BLUE='\033[0;34m'
 readonly GREEN='\033[0;32m'
 readonly RED='\033[0;31m'
@@ -15,23 +19,27 @@ echo_error() { printf '%b✗%b %s\n' "${RED}" "${RESET}" "$1" >&2; }
 
 usage() {
   cat <<'USAGE'
-Usage: bootstrap.sh [--reset]
+Usage: bootstrap.sh
 
-Bootstraps the Kind cluster with Argo CD, cert-manager, and GitOps
-Promoter. Promoter hydrates applications into the *-next branches and
-promotes them through the active development, staging, and production
-branches defined in kubernetes/promotion.
+Builds the local RKE2 cluster and bootstraps Argo CD, cert-manager, and GitOps
+Promoter on it. Promoter hydrates applications into the *-next branches and
+promotes them through the active development, staging, and production branches
+defined in kubernetes/promotion.
 
-Options:
-  --reset  Delete and recreate the Kind cluster before applying manifests.
-  -h, --help  Show this help.
+The cluster build is teardown-first: any previous k3s/RKE2 install is removed
+and rebuilt, so the command is safe to re-run and always converges on the
+configuration in bash/omen/rke2-config.yaml. On Linux, RKE2 is installed
+directly; on macOS it is installed inside the Colima VM named by COLIMA_PROFILE
+(default "rke2") because RKE2 is Linux-only.
+
+Environment:
+  COLIMA_PROFILE  Colima profile to use on macOS (default: rke2).
+  -h, --help      Show this help.
 USAGE
 }
 
-RESET_CLUSTER=false
 while (($#)); do
   case "$1" in
-    --reset) RESET_CLUSTER=true ;;
     -h|--help) usage; exit 0 ;;
     *) echo_error "Unknown option: $1"; usage >&2; exit 2 ;;
   esac
@@ -45,7 +53,6 @@ require_command() {
   }
 }
 
-require_command kind
 require_command kubectl
 require_command helm
 
@@ -65,6 +72,46 @@ GITHUB_APP_ID=$(<"${GITHUB_APP_ID_FILE}")
 GITHUB_APP_INSTALLATION_ID=$(<"${GITHUB_APP_INSTALLATION_ID_FILE}")
 GITHUB_APP_PRIVATE_KEY=$(<"${GITHUB_APP_PRIVATE_KEY_FILE}")
 
+RKE2_CONFIG="${SCRIPT_DIR}/rke2-config.yaml"
+CILIUM_MANIFEST="${REPOSITORY_ROOT}/kubernetes/bootstrap/rke2-cilium.yaml"
+
+provision_rke2_linux() {
+  echo_header "Building RKE2 cluster (teardown-first)..."
+  sudo env \
+    RKE2_CONFIG="${RKE2_CONFIG}" \
+    CILIUM_MANIFEST="${CILIUM_MANIFEST}" \
+    bash "${SCRIPT_DIR}/rke2-install.sh"
+  export KUBECONFIG="${RKE2_KUBECONFIG}"
+}
+
+provision_rke2_macos() {
+  require_command colima
+  echo_header "Ensuring Colima VM '${COLIMA_PROFILE}' is running..."
+  if colima status --profile "${COLIMA_PROFILE}" >/dev/null 2>&1; then
+    echo_ok "Colima VM '${COLIMA_PROFILE}' already running"
+  else
+    colima start --profile "${COLIMA_PROFILE}" \
+      --runtime docker --kubernetes=false --cpu 6 --memory 8 --disk 100
+  fi
+
+  # The host home directory is mounted into the Colima VM at the same path, so
+  # the RKE2 build reads the repository's config and Cilium manifest directly.
+  echo_header "Building RKE2 cluster inside Colima (teardown-first)..."
+  colima ssh --profile "${COLIMA_PROFILE}" -- sudo env \
+    "RKE2_CONFIG=${RKE2_CONFIG}" \
+    "CILIUM_MANIFEST=${CILIUM_MANIFEST}" \
+    bash "${SCRIPT_DIR}/rke2-install.sh"
+
+  echo_header "Retrieving kubeconfig from Colima..."
+  mkdir -p "${HOME}/.kube"
+  if [[ -f "${HOME}/.kube/config" ]]; then
+    cp "${HOME}/.kube/config" "${HOME}/.kube/config.bak.bootstrap"
+  fi
+  colima ssh --profile "${COLIMA_PROFILE}" -- sudo cat "${RKE2_KUBECONFIG}" >"${HOME}/.kube/config"
+  chmod 600 "${HOME}/.kube/config"
+  export KUBECONFIG="${HOME}/.kube/config"
+}
+
 apply_manifest() {
   local path="$1"
   echo_header "Applying ${path}..."
@@ -82,17 +129,16 @@ echo
 echo_header "GitOps Bootstrap"
 echo
 
-if [[ "${RESET_CLUSTER}" == true ]]; then
-  echo_header "Deleting Kind cluster..."
-  kind delete cluster 2>/dev/null || true
-fi
+case "$(uname -s)" in
+  Linux) provision_rke2_linux ;;
+  Darwin) provision_rke2_macos ;;
+  *)
+    echo_error "Unsupported platform: $(uname -s). RKE2 runs on Linux; use Colima on macOS."
+    exit 1
+    ;;
+esac
 
-if ! kind get clusters 2>/dev/null | grep -qx 'kind'; then
-  echo_header "Creating Kind cluster..."
-  kind create cluster --config "${REPOSITORY_ROOT}/bash/omen/kind-config.yaml"
-else
-  echo_ok "Using existing Kind cluster"
-fi
+echo_ok "RKE2 cluster ready"
 
 # The bootstrap boundary is deliberately explicit: these are the only
 # resources installed before Argo CD starts reconciling the repository.

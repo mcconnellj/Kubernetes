@@ -1,0 +1,26 @@
+# RKE2 single-node server configuration for the on-prem GitOps stack.
+#
+# Datum: one server node. Copied to /etc/rancher/rke2/config.yaml by
+# bash/omen/rke2-install.sh before RKE2 starts. Replaces the previous Kind
+# cluster config (kind-config.yaml).
+#
+# Cilium is the cluster's CNI and kube-proxy replacement:
+#   cni: none                -> disable RKE2's bundled Canal
+#   disable-kube-proxy: true -> Cilium runs kube-proxy-free (kubeProxyReplacement)
+# RKE2's bundled ingress controller, service load-balancer and Traefik are all
+# disabled because this repository owns Traefik and the Gateway API
+# (applications/traefik, kubernetes/gateway). RKE2 v1.37 bundles rke2-traefik,
+# which would otherwise compete with the repository's Traefik release.
+cni: none
+disable-kube-proxy: true
+disable:
+  - rke2-ingress-nginx
+  - rke2-servicelb
+  - rke2-traefik
+  - rke2-traefik-crd
+write-kubeconfig: /etc/rancher/rke2/rke2.yaml
+write-kubeconfig-mode: "0644"
+# The kubeconfig points at loopback, so RKE2's serving certificate must cover
+# it. The node's own address is added automatically by RKE2.
+tls-san:
+  - 127.0.0.1
