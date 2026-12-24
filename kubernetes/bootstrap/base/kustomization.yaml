@@ -49,11 +49,11 @@ secretGenerator:
       - authentik-secret.env
     behavior: merge
 
-  - name: global-cloudwork-kubernetes-write
+  - name: mcconnellj-kubernetes-write
     namespace: argocd
     literals:
       - type=git
-      - url=https://github.com/global-cloudwork/kubernetes
+      - url=https://github.com/mcconnellj/Kubernetes
     envs:
       - repo-write-secret.env
     behavior: merge
