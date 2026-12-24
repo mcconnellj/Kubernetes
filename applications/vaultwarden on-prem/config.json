@@ -1,0 +1,8 @@
+{
+  "app": "vaultwarden",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "data",
+  "source": {"type": "helm", "path": "applications/vaultwarden on-prem"},
+  "versions": {"development": "1.2.5", "staging": "1.2.5", "production": "1.2.5"}
+}

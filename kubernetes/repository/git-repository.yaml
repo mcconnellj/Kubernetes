@@ -5,7 +5,7 @@ metadata:
   namespace: promoter-system
 spec:
   github:
-    name: kubernetes
-    owner: global-cloudwork
+    name: Kubernetes
+    owner: mcconnellj
   scmProviderRef:
     name: github

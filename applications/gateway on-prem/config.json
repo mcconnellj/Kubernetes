@@ -1,0 +1,8 @@
+{
+  "app": "gateway",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "edge",
+  "source": {"type": "helm", "path": "applications/gateway on-prem"},
+  "versions": {"development": "1.26.0-alpha.0", "staging": "1.26.0-alpha.0", "production": "1.26.0-alpha.0"}
+}

@@ -1,0 +1,10 @@
+apiVersion: v2
+name: istiod-platform
+description: Project-owned istiod source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: istiod
+    repository: https://istio-release.storage.googleapis.com/charts
+    version: 1.25.1

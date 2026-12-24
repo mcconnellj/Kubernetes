@@ -1,0 +1,8 @@
+{
+  "app": "istiod",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "edge",
+  "source": {"type": "helm", "path": "applications/istiod on-prem"},
+  "versions": {"development": "1.25.1", "staging": "1.25.1", "production": "1.25.1"}
+}

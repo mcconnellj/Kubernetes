@@ -1,0 +1,10 @@
+apiVersion: v2
+name: actualbudget-platform
+description: Project-owned actualbudget source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: actualbudget
+    repository: https://community-charts.github.io/helm-charts
+    version: 1.4.3

@@ -1,0 +1,10 @@
+apiVersion: v2
+name: cert-manager-platform
+description: Project-owned cert-manager source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: cert-manager
+    repository: https://charts.jetstack.io
+    version: 1.15.0

@@ -1,0 +1,8 @@
+{
+  "app": "cert-manager",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "cert-manager",
+  "source": {"type": "helm", "path": "applications/cert-manager on-prem"},
+  "versions": {"development": "1.15.0", "staging": "1.15.0", "production": "1.15.0"}
+}

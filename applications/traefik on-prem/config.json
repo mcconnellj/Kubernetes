@@ -1,0 +1,8 @@
+{
+  "app": "traefik",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "traefik",
+  "source": {"type": "helm", "path": "applications/traefik on-prem"},
+  "versions": {"development": "37.1.0", "staging": "37.1.0", "production": "37.1.0"}
+}

@@ -1,0 +1,8 @@
+{
+  "app": "actualbudget",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "data",
+  "source": {"type": "helm", "path": "applications/actualbudget on-prem"},
+  "versions": {"development": "1.4.3", "staging": "1.4.3", "production": "1.4.3"}
+}

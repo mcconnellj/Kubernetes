@@ -1,0 +1,10 @@
+apiVersion: v2
+name: authentik-platform
+description: Project-owned authentik source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: authentik
+    repository: https://charts.goauthentik.io/
+    version: 2026.5.3

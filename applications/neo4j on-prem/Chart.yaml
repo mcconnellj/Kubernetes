@@ -1,0 +1,10 @@
+apiVersion: v2
+name: neo4j-platform
+description: Project-owned neo4j source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: neo4j
+    repository: https://neo4j.github.io/helm-charts/
+    version: 2025.10.1

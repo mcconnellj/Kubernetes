@@ -1,0 +1,10 @@
+apiVersion: v2
+name: homepage-platform
+description: Project-owned homepage source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: homepage
+    repository: https://unknowniq.github.io/helm-charts/
+    version: 1.8.1

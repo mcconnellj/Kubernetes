@@ -1,0 +1,8 @@
+{
+  "app": "cilium",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "kube-system",
+  "source": {"type": "helm", "path": "applications/cilium on-prem"},
+  "versions": {"development": "1.18.0", "staging": "1.18.0", "production": "1.18.0"}
+}

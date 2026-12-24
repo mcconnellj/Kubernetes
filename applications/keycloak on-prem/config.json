@@ -1,0 +1,8 @@
+{
+  "app": "keycloak",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "core",
+  "source": {"type": "helm", "path": "applications/keycloak on-prem"},
+  "versions": {"development": "24.5.0", "staging": "24.5.0", "production": "24.5.0"}
+}

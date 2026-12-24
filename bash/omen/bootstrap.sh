@@ -136,14 +136,14 @@ cat <<EOF | kubectl apply --server-side --force-conflicts -f -
 apiVersion: v1
 kind: Secret
 metadata:
-  name: global-cloudwork-kubernetes-write
+  name: mcconnellj-kubernetes-write
   namespace: argocd
   labels:
     argocd.argoproj.io/secret-type: repository-write
 type: Opaque
 stringData:
   type: git
-  url: https://github.com/global-cloudwork/kubernetes
+  url: https://github.com/mcconnellj/Kubernetes
   githubAppID: ${GITHUB_APP_ID}
   githubAppInstallationID: ${GITHUB_APP_INSTALLATION_ID}
   githubAppPrivateKey: |
@@ -153,14 +153,14 @@ cat <<EOF | kubectl apply --server-side --force-conflicts -f -
 apiVersion: v1
 kind: Secret
 metadata:
-  name: global-cloudwork-kubernetes
+  name: mcconnellj-kubernetes
   namespace: argocd
   labels:
     argocd.argoproj.io/secret-type: repository
 type: Opaque
 stringData:
   type: git
-  url: https://github.com/global-cloudwork/kubernetes
+  url: https://github.com/mcconnellj/Kubernetes
   githubAppID: ${GITHUB_APP_ID}
   githubAppInstallationID: ${GITHUB_APP_INSTALLATION_ID}
   githubAppPrivateKey: |

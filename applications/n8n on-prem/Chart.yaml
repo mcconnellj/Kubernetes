@@ -1,0 +1,10 @@
+apiVersion: v2
+name: n8n-platform
+description: Project-owned n8n source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: n8n
+    repository: https://community-charts.github.io/helm-charts
+    version: 1.15.17

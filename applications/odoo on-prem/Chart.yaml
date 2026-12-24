@@ -1,0 +1,10 @@
+apiVersion: v2
+name: odoo-platform
+description: Project-owned odoo source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: odoo
+    repository: https://charts.bitnami.com/bitnami
+    version: 28.2.2

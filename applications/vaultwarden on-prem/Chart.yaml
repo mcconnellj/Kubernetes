@@ -1,0 +1,10 @@
+apiVersion: v2
+name: vaultwarden-platform
+description: Project-owned vaultwarden source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: vaultwarden
+    repository: https://gissilabs.github.io/charts/
+    version: 1.2.5

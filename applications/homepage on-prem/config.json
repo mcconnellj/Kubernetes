@@ -1,0 +1,8 @@
+{
+  "app": "homepage",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "homepage",
+  "source": {"type": "helm", "path": "applications/homepage on-prem"},
+  "versions": {"development": "1.8.1", "staging": "1.8.1", "production": "1.8.1"}
+}

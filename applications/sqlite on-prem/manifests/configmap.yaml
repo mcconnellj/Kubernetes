@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sqlite-init
+  namespace: data
+  labels:
+    app.kubernetes.io/name: sqlite
+    app.kubernetes.io/component: database
+data:
+  init.sql: |
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;

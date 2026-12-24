@@ -1,0 +1,8 @@
+{
+  "app": "vault",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "data",
+  "source": {"type": "helm", "path": "applications/vault on-prem"},
+  "versions": {"development": "0.30.0", "staging": "0.30.0", "production": "0.30.0"}
+}

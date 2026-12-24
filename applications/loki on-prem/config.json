@@ -1,0 +1,8 @@
+{
+  "app": "loki",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "core",
+  "source": {"type": "helm", "path": "applications/loki on-prem"},
+  "versions": {"development": "6.29.0", "staging": "6.29.0", "production": "6.29.0"}
+}

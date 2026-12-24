@@ -1,0 +1,10 @@
+apiVersion: v2
+name: gateway-platform
+description: Project-owned gateway source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: gateway
+    repository: https://istio-release.storage.googleapis.com/charts
+    version: 1.26.0-alpha.0

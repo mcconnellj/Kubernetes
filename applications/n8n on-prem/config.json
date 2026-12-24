@@ -1,0 +1,8 @@
+{
+  "app": "n8n",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "n8n",
+  "source": {"type": "helm", "path": "applications/n8n on-prem"},
+  "versions": {"development": "1.15.17", "staging": "1.15.17", "production": "1.15.17"}
+}

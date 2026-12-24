@@ -1,0 +1,10 @@
+apiVersion: v2
+name: argocd-platform
+description: Project-owned argocd source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: argo-cd
+    repository: https://argoproj.github.io/argo-helm
+    version: 9.1.0

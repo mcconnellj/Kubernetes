@@ -1,0 +1,8 @@
+{
+  "app": "argocd",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "argocd",
+  "source": {"type": "helm", "path": "applications/argocd on-prem"},
+  "versions": {"development": "9.1.0", "staging": "9.1.0", "production": "9.1.0"}
+}

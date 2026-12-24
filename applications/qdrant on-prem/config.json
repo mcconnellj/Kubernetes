@@ -1,0 +1,8 @@
+{
+  "app": "qdrant",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "data",
+  "source": {"type": "helm", "path": "applications/qdrant on-prem"},
+  "versions": {"development": "1.16.0", "staging": "1.16.0", "production": "1.16.0"}
+}

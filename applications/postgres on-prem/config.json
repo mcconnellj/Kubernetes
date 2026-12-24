@@ -1,0 +1,8 @@
+{
+  "app": "postgres",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "data",
+  "source": {"type": "helm", "path": "applications/postgres on-prem"},
+  "versions": {"development": "16.6.0", "staging": "16.6.0", "production": "16.6.0"}
+}

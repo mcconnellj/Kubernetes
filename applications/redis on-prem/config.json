@@ -1,0 +1,8 @@
+{
+  "app": "redis",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "data",
+  "source": {"type": "helm", "path": "applications/redis on-prem"},
+  "versions": {"development": "20.11.4", "staging": "20.11.4", "production": "20.11.4"}
+}

@@ -1,0 +1,8 @@
+{
+  "app": "neo4j",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "neo4j",
+  "source": {"type": "helm", "path": "applications/neo4j on-prem"},
+  "versions": {"development": "2025.10.1", "staging": "2025.10.1", "production": "2025.10.1"}
+}

@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
 spec:
   sourceRepos:
-    - https://github.com/global-cloudwork/kubernetes
+    - https://github.com/mcconnellj/Kubernetes
   destinations:
     - namespace: argocd
       server: https://kubernetes.default.svc

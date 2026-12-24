@@ -1,0 +1,10 @@
+apiVersion: v2
+name: postgres-platform
+description: Project-owned postgres source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: postgresql
+    repository: https://charts.bitnami.com/bitnami
+    version: 16.6.0

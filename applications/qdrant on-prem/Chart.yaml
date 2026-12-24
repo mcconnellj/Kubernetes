@@ -1,0 +1,10 @@
+apiVersion: v2
+name: qdrant-platform
+description: Project-owned qdrant source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: qdrant
+    repository: https://qdrant.github.io/qdrant-helm
+    version: 1.16.0

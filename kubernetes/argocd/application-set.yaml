@@ -10,20 +10,26 @@ spec:
   generators:
     - matrix:
         generators:
+          # Application catalog: one config.json per application on main.
           - git:
-              repoURL: https://github.com/global-cloudwork/kubernetes
+              repoURL: https://github.com/mcconnellj/Kubernetes
               revision: main
               files:
                 - path: applications/*/config.json
+
+          # Environment dimension: the active environment branches only.
+          #   development / staging / production     -> active targets
+          #   development-next / ...                 -> ignored (hydration staging)
+          #   main                                   -> ignored
           - scmProvider:
               github:
-                organization: global-cloudwork
+                user: mcconnellj
                 allBranches: true
               filters:
-                - repositoryMatch: '^kubernetes$'
-                  branchMatch: '^environment/(development|staging|production)$'
+                - repositoryMatch: '^Kubernetes$'
+                  branchMatch: '^(development|staging|production)$'
               values:
-                environment: '{{ .branch | replace "environment/" "" }}'
+                environment: '{{ .branch }}'
                 syncBranch: '{{ .branch }}'
                 hydrateBranch: '{{ .branch }}-next'
   selector:
@@ -49,12 +55,13 @@ spec:
         namespace: '{{.namespace}}'
       sourceHydrator:
         drySource:
-          repoURL: https://github.com/global-cloudwork/kubernetes
-          path: '{{.source.path}}/releases/{{ index .versions .values.environment }}'
+          repoURL: https://github.com/mcconnellj/Kubernetes
+          path: '{{.source.path}}'
           targetRevision: main
         syncSource:
+          repoURL: https://github.com/mcconnellj/Kubernetes
           targetBranch: '{{.values.syncBranch}}'
-          path: 'applications/{{.app}}'
+          path: '{{.source.path}}'
         hydrateTo:
           targetBranch: '{{.values.hydrateBranch}}'
       syncPolicy:

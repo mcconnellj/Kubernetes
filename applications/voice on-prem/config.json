@@ -1,0 +1,8 @@
+{
+  "app": "voice",
+  "cluster": "on-prem",
+  "enabled": false,
+  "namespace": "voice",
+  "source": {"type": "helm", "path": "applications/voice on-prem"},
+  "versions": {"development": "0.1.0", "staging": "0.1.0", "production": "0.1.0"}
+}

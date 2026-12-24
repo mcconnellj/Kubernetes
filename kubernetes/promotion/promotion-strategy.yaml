@@ -4,7 +4,7 @@ metadata:
   name: traefik
   namespace: promoter-system
 spec:
-  activePath: applications/traefik
+  activePath: applications/traefik on-prem
   orderCommitStatusRef:
     group: promoter.argoproj.io
     kind: DependentsSuccessfulCommitStatus
@@ -15,8 +15,8 @@ spec:
     name: kubernetes
   environments:
     - autoMerge: true
-      branch: environment/development
+      branch: development
     - autoMerge: true
-      branch: environment/staging
+      branch: staging
     - autoMerge: false
-      branch: environment/production
+      branch: production

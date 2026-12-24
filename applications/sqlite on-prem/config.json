@@ -1,0 +1,8 @@
+{
+  "app": "sqlite",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "data",
+  "source": {"type": "directory", "path": "applications/sqlite on-prem/manifests"},
+  "versions": {"development": "1", "staging": "1", "production": "1"}
+}

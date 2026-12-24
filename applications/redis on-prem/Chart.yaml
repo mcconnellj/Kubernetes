@@ -1,0 +1,10 @@
+apiVersion: v2
+name: redis-platform
+description: Project-owned redis source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: redis
+    repository: https://charts.bitnami.com/bitnami
+    version: 20.11.4

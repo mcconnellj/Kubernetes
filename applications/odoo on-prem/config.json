@@ -1,0 +1,8 @@
+{
+  "app": "odoo",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "tenant",
+  "source": {"type": "helm", "path": "applications/odoo on-prem"},
+  "versions": {"development": "28.2.2", "staging": "28.2.2", "production": "28.2.2"}
+}

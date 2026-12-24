@@ -1,0 +1,10 @@
+apiVersion: v2
+name: keycloak-platform
+description: Project-owned keycloak source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: keycloak
+    repository: https://charts.bitnami.com/bitnami
+    version: 24.5.0

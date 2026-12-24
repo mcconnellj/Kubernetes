@@ -1,0 +1,8 @@
+{
+  "app": "kube-prometheus-stack",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "core",
+  "source": {"type": "helm", "path": "applications/kube-prometheus-stack on-prem"},
+  "versions": {"development": "70.4.2", "staging": "70.4.2", "production": "70.4.2"}
+}
