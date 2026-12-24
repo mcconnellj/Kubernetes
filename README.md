@@ -298,7 +298,7 @@ curl https://github.com
 kubectl get deployment -n argocd argocd-application-controller
 
 # Check GitHub PAT is valid
-git ls-remote https://<user>:<token>@github.com/global-cloudwork/kubernetes
+git ls-remote https://<user>:<token>@github.com/mcconnellj/Kubernetes
 
 # Retry bootstrap
 ./scripts/omen/bootstrap-hydrator.sh <user> <token>
@@ -327,7 +327,7 @@ kubectl logs -n argocd deployment/argocd-application-controller | grep -i error
 kubectl get configmap -n argocd argocd-cmd-params-cm -o yaml | grep hydrator
 
 # Verify write secret exists
-kubectl get secret -n argocd global-cloudwork-kubernetes-write
+kubectl get secret -n argocd mcconnellj-kubernetes-write
 
 # Check secret has correct label
 kubectl get secret -n argocd -L argocd.argoproj.io/secret-type | grep write
