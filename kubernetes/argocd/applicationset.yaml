@@ -33,6 +33,21 @@ spec:
         repoURL: https://github.com/mcconnellj/Kubernetes
         targetRevision: gitops-rke2
         path: '{{.path.path}}'
+      ignoreDifferences:
+        # The Traefik gateway controller defaults group/kind/weight on HTTPRoutes.
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          jqPathExpressions:
+            - '.spec.parentRefs[]?.group'
+            - '.spec.parentRefs[]?.kind'
+            - '.spec.rules[]?.backendRefs[]?.group'
+            - '.spec.rules[]?.backendRefs[]?.kind'
+            - '.spec.rules[]?.backendRefs[]?.weight'
+        # Charts that generate random credentials on render.
+        - kind: Secret
+          name: neo4j-auth
+          jsonPointers:
+            - /data
       syncPolicy:
         automated:
           prune: true
