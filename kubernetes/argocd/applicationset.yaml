@@ -54,10 +54,7 @@ spec:
           jqPathExpressions:
             - '.spec.persistentVolumeClaimRetentionPolicy'
             - '.spec.revisionHistoryLimit'
-            - '.spec.template.spec.containers[]?.resources'
-            - '.spec.template.spec.containers[]?.ports[]?.protocol'
-            - '.spec.template.spec.containers[]?.terminationMessagePath'
-            - '.spec.template.spec.containers[]?.terminationMessagePolicy'
+            - '.spec.template.spec'
       syncPolicy:
         automated:
           prune: true
