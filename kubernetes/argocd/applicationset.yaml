@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: applications
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  # Dynamically discover every application directory in the repository.
+  # One Argo CD Application is generated per applications/<app> directory.
+  generators:
+    - git:
+        repoURL: https://github.com/mcconnellj/Kubernetes
+        revision: gitops-rke2
+        directories:
+          - path: applications/*
+  template:
+    metadata:
+      name: '{{.path.basename}}'
+      namespace: argocd
+      labels:
+        app.kubernetes.io/managed-by: applicationset
+        app.kubernetes.io/name: '{{.path.basename}}'
+        app.kubernetes.io/part-of: applications
+        app-name: '{{.path.basename}}'
+    spec:
+      project: default
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.path.basename}}'
+      source:
+        repoURL: https://github.com/mcconnellj/Kubernetes
+        targetRevision: gitops-rke2
+        path: '{{.path.path}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

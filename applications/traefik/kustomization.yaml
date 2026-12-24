@@ -22,16 +22,14 @@ helmCharts:
           - key: "node-role.kubernetes.io/control-plane"
             operator: "Exists"
             effect: "NoExecute"
-      rbac:
-        create: false
 
-       additionalArguments:
-         - "--providers.kubernetesgateway"
+      additionalArguments:
+        - "--providers.kubernetesgateway"
       providers:
         kubernetesGateway:
           enabled: true
       gateway:
-        enabled: true
+        enabled: false
       service:
         type: NodePort
       ports:
