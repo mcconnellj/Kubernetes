@@ -1,0 +1,33 @@
+# Authoring values for the Wren chat web application.
+#
+# Wren is a static browser UI (index.html + styles.css) served by nginx from a
+# ConfigMap. There is no backend: the cluster half is only the web server and
+# its route through the shared Gateway. `enabled` lives in config.json; this
+# file only describes the in-cluster resources.
+
+namespace: wren
+
+# nginx-unprivileged serves the static files on 8080 as a non-root user, which
+# keeps the pod compatible with the hardened securityContext below.
+image:
+  repository: nginx/nginx-unprivileged
+  tag: "1.30.9-alpine"
+  pullPolicy: IfNotPresent
+
+web:
+  replicas: 1
+  port: 8080
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+# Expose the UI through the shared Gateway (kubernetes/gateway/gateway.yaml).
+gateway:
+  enabled: true
+  gatewayName: gateway
+  gatewayNamespace: gateway
+  hostname: wren.promotesudbury.ca

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wren-config
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "wren.labels" . | nindent 4 }}
+data:
+  # Static browser UI served by nginx. Kept in a ConfigMap so the page can
+  # change without rebuilding the image.
+  index.html: |
+{{ .Files.Get "files/index.html" | indent 4 }}
+  styles.css: |
+{{ .Files.Get "files/styles.css" | indent 4 }}

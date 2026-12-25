@@ -1,0 +1,8 @@
+{{- if not .Values.image.repository -}}
+{{- fail "values.image.repository must be set" -}}
+{{- end -}}
+Wren chat UI {{ .Chart.Version }} rendered for namespace {{ .Values.namespace }}.
+
+Static browser UI served by nginx on port {{ .Values.web.port }} from the
+wren-config ConfigMap, exposed at {{ .Values.gateway.hostname }} through the
+shared Gateway ({{ .Values.gateway.gatewayNamespace }}/{{ .Values.gateway.gatewayName }}).

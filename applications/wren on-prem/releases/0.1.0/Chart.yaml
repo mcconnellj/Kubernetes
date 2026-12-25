@@ -1,0 +1,6 @@
+apiVersion: v2
+name: wren-platform
+description: Project-owned Wren chat UI source rendered by the Argo CD Source Hydrator.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

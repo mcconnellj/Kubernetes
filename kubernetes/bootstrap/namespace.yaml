@@ -77,3 +77,10 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: voice
+
+---
+# Wren agent chat UI (static HTML/CSS served by nginx).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wren

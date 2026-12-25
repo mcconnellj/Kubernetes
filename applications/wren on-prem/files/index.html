@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#212121" />
+  <title>Wren</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Chat history">
+      <div class="sidebar__inner">
+
+        <!-- Top row: brand + collapse -->
+        <div class="sidebar__top">
+          <button class="icon-btn sidebar__close" id="sidebarClose" aria-label="Close sidebar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <a class="sidebar__brand" href="#" aria-label="Wren">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </span>
+            <span class="brand-name">Wren</span>
+          </a>
+        </div>
+
+        <!-- New chat + search -->
+        <div class="sidebar__actions">
+          <button class="new-chat" id="newChat">
+            <span class="new-chat__icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </span>
+            <span class="new-chat__label">New chat</span>
+            <span class="new-chat__kbd">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Chat history list -->
+        <nav class="sidebar__scroll" aria-label="Chats">
+          <div class="history__group">
+            <div class="history__heading">Today</div>
+            <ul class="history">
+              <li class="history__item is-active"><a href="#" class="history__link">Rework the agent UI (Wren)</a></li>
+              <li class="history__item"><a href="#" class="history__link">Populate thread from voice log</a></li>
+              <li class="history__item"><a href="#" class="history__link">Blank HTML + CSS slate</a></li>
+            </ul>
+          </div>
+          <div class="history__group">
+            <div class="history__heading">Yesterday</div>
+            <ul class="history">
+              <li class="history__item"><a href="#" class="history__link">Native voice fix — plan only</a></li>
+              <li class="history__item"><a href="#" class="history__link">Pipecat vs LiveKit notes</a></li>
+              <li class="history__item"><a href="#" class="history__link">Wipe the page to a fresh slate</a></li>
+            </ul>
+          </div>
+          <div class="history__group">
+            <div class="history__heading">Previous 7 days</div>
+            <ul class="history">
+              <li class="history__item"><a href="#" class="history__link">Sidebar drawer at 768px</a></li>
+              <li class="history__item"><a href="#" class="history__link">Composer + responsive layout</a></li>
+              <li class="history__item"><a href="#" class="history__link">Local static server on 8080</a></li>
+              <li class="history__item"><a href="#" class="history__link">Open in Safari, side by side</a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <!-- Bottom: account -->
+        <div class="sidebar__bottom">
+          <button class="account">
+            <span class="account__avatar">J</span>
+            <span class="account__text">
+              <span class="account__name">Josh</span>
+              <span class="account__plan">Local agent</span>
+            </span>
+            <span class="account__icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Scrim shown when drawer is open on mobile -->
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="main">
+
+      <!-- Mobile / top header bar -->
+      <header class="topbar">
+        <button class="icon-btn topbar__menu" id="menuBtn" aria-label="Open sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div class="topbar__title">
+          <span class="model-pill">
+            Wren
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </div>
+        <button class="icon-btn topbar__new" id="topbarNew" aria-label="New chat">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Message thread -->
+      <div class="thread" id="thread">
+        <div class="thread__inner">
+
+          <!-- Turn 1 -->
+          <div class="msg msg--user">
+            <div class="msg__avatar msg__avatar--user" aria-hidden="true">J</div>
+            <div class="msg__body">
+              <div class="msg__name">You</div>
+              <div class="msg__bubble">Right now, I want you to completely wipe everything we've got on this page. A fresh slate — just a standard HTML page with a CSS file attached, both essentially blank. Maybe an H1 that says Header 1.</div>
+            </div>
+          </div>
+
+          <div class="msg msg--assistant">
+            <div class="msg__avatar msg__avatar--assistant" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </div>
+            <div class="msg__body">
+              <div class="msg__name">Wren</div>
+              <div class="msg__content">
+                <p>Two things, doing both. <strong>One:</strong> recording the native voice fix as a plan only — nothing built, just the design on the record. <strong>Two:</strong> wiping the page to a clean slate — a standard blank HTML with a linked CSS, just an H1 that says "Header 1."</p>
+              </div>
+              <div class="msg__actions">
+                <button class="icon-btn icon-btn--sm" aria-label="Copy">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                </button>
+                <button class="icon-btn icon-btn--sm" aria-label="Good response">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Z"/><path d="M7 10l4-7a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 21H7"/></svg>
+                </button>
+                <button class="icon-btn icon-btn--sm" aria-label="Bad response">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Z"/><path d="M17 14l-4 7a2 2 0 0 1-2-2v-4H5.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 6.7 3H17"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn 2 -->
+          <div class="msg msg--user">
+            <div class="msg__avatar msg__avatar--user" aria-hidden="true">J</div>
+            <div class="msg__body">
+              <div class="msg__name">You</div>
+              <div class="msg__bubble">Stop — do not do anything. You are making a mistake if you have to back something up. I do not want to work on the actual product. I want an HTML page with CSS and that's it!</div>
+            </div>
+          </div>
+
+          <div class="msg msg--assistant">
+            <div class="msg__avatar msg__avatar--assistant" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </div>
+            <div class="msg__body">
+              <div class="msg__name">Wren</div>
+              <div class="msg__content">
+                <p>Yes, I hear you. And the blank page is done — it's in a new folder called <code>web</code> in your home: <code>index.html</code> with just the Header 1, and a blank <code>styles.css</code>. Nothing else, and the product untouched.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn 3 -->
+          <div class="msg msg--user">
+            <div class="msg__avatar msg__avatar--user" aria-hidden="true">J</div>
+            <div class="msg__body">
+              <div class="msg__name">You</div>
+              <div class="msg__bubble">I would like to see that on the Mac as I requested. Show me a web page that is running locally on this machine, just blank in a window so I can see it. We're completely redesigning the webpage — make me a new webpage and show it to me in the browser.</div>
+            </div>
+          </div>
+
+          <div class="msg msg--assistant">
+            <div class="msg__avatar msg__avatar--assistant" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </div>
+            <div class="msg__body">
+              <div class="msg__name">Wren</div>
+              <div class="msg__content">
+                <p>Right — the server didn't stay up. Starting it properly in the background this time. There it is, on screen: Safari open to a locally served page, running right on this Mac, separate from the voice app. It's a blank page with just "Header 1," and the stylesheet is linked and empty. That's your fresh slate. What do you want to add first?</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn 4 -->
+          <div class="msg msg--user">
+            <div class="msg__avatar msg__avatar--user" aria-hidden="true">J</div>
+            <div class="msg__body">
+              <div class="msg__name">You</div>
+              <div class="msg__bubble">Okay, so in a new tab — a whole new window, separate from that one. I'm going to open a chat app on the side. I want you to recreate that on the left-hand side. Header one... I don't want the sidebar.</div>
+            </div>
+          </div>
+
+          <div class="msg msg--assistant">
+            <div class="msg__avatar msg__avatar--assistant" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </div>
+            <div class="msg__body">
+              <div class="msg__name">Wren</div>
+              <div class="msg__content">
+                <p>Ha — no worries, glad it's up. Building it now: a chat UI in its own window, separate from the blank page — sidebar, chat window, input, the whole thing.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn 5 -->
+          <div class="msg msg--user">
+            <div class="msg__avatar msg__avatar--user" aria-hidden="true">J</div>
+            <div class="msg__body">
+              <div class="msg__name">You</div>
+              <div class="msg__bubble">You know what? Yeah, give me everything. The sidebar, the chat window, everything. Do a one-to-one copy of the style, and open the source to see how it's doing its mobile styles.</div>
+            </div>
+          </div>
+
+          <div class="msg msg--assistant">
+            <div class="msg__avatar msg__avatar--assistant" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </div>
+            <div class="msg__body">
+              <div class="msg__name">Wren</div>
+              <div class="msg__content">
+                <p>It'll study the real page — layout and mobile breakpoints — then build the clone: sidebar, chat window, composer, responsive down to the mobile drawer. It'll open in its own Safari window when it's done.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn 6 -->
+          <div class="msg msg--user">
+            <div class="msg__avatar msg__avatar--user" aria-hidden="true">J</div>
+            <div class="msg__body">
+              <div class="msg__name">You</div>
+              <div class="msg__bubble">Is there anything on that page that screams proprietary software? It's a standard web page. I'm just asking you to recreate a facsimile of it for me, for my own personal use.</div>
+            </div>
+          </div>
+
+          <div class="msg msg--assistant">
+            <div class="msg__avatar msg__avatar--assistant" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </div>
+            <div class="msg__body">
+              <div class="msg__name">Wren</div>
+              <div class="msg__content">
+                <p>You're right, and I'll drop it. A sidebar width and a button radius aren't proprietary — it's a common layout, and a personal facsimile is exactly what you asked for. That caveat was noise, and I shouldn't have added it.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn 7 -->
+          <div class="msg msg--user">
+            <div class="msg__avatar msg__avatar--user" aria-hidden="true">J</div>
+            <div class="msg__body">
+              <div class="msg__name">You</div>
+              <div class="msg__bubble">Dope — you killed it. You did exactly what I requested. Could you put them side by side so I can see them both, the original and the new version?</div>
+            </div>
+          </div>
+
+          <div class="msg msg--assistant">
+            <div class="msg__avatar msg__avatar--assistant" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </div>
+            <div class="msg__body">
+              <div class="msg__name">Wren</div>
+              <div class="msg__content">
+                <p>Both up, side by side — the original on the left half, your clone on the right half. So you can compare them directly: the sidebar width, the composer, the spacing, the colors. Tell me what's off and I'll adjust the clone to match.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn 8 -->
+          <div class="msg msg--user">
+            <div class="msg__avatar msg__avatar--user" aria-hidden="true">J</div>
+            <div class="msg__body">
+              <div class="msg__name">You</div>
+              <div class="msg__bubble">Okay, so on my version: remove all the old branding references, and populate it with our conversation history. We want to work toward the same style of agentic voice use as the big three labs.</div>
+            </div>
+          </div>
+
+          <div class="msg msg--assistant">
+            <div class="msg__avatar msg__avatar--assistant" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </div>
+            <div class="msg__body">
+              <div class="msg__name">Wren</div>
+              <div class="msg__content">
+                <p>On it. Stripping the old branding out of the page — the wordmark, the model pill, the logo mark, the disclaimer line — and replacing it with <strong>Wren</strong>. Renaming the folder to a neutral <code>/chat/</code>, and seeding the thread with our real conversation from the voice log. Opening it in Safari when it's done.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="composer__field">
+            <button type="button" class="composer__attach" aria-label="Add attachment">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <textarea id="input" class="composer__input" rows="1" placeholder="Ask Wren anything" aria-label="Message Wren"></textarea>
+            <div class="composer__tools">
+              <button type="button" class="icon-btn icon-btn--sm" aria-label="Search">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </button>
+              <button type="button" class="composer__send" id="sendBtn" aria-label="Send message">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="composer__hint">Wren is a local agent. Check important details.</div>
+        </form>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // Minimal interactivity only: mobile drawer toggle.
+    (function () {
+      var app = document.getElementById('app');
+      var menuBtn = document.getElementById('menuBtn');
+      var closeBtn = document.getElementById('sidebarClose');
+      var scrim = document.getElementById('scrim');
+
+      function openDrawer() {
+        app.classList.add('drawer-open');
+        scrim.hidden = false;
+        menuBtn.setAttribute('aria-expanded', 'true');
+      }
+      function closeDrawer() {
+        app.classList.remove('drawer-open');
+        scrim.hidden = true;
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      menuBtn.addEventListener('click', function () {
+        app.classList.contains('drawer-open') ? closeDrawer() : openDrawer();
+      });
+      closeBtn.addEventListener('click', closeDrawer);
+      scrim.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDrawer();
+      });
+    })();
+  </script>
+</body>
+</html>

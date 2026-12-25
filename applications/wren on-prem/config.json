@@ -1,0 +1,8 @@
+{
+  "app": "wren",
+  "cluster": "on-prem",
+  "enabled": true,
+  "namespace": "wren",
+  "source": {"type": "helm", "path": "applications/wren on-prem"},
+  "versions": {"development": "0.1.0", "staging": "0.1.0", "production": "0.1.0"}
+}
